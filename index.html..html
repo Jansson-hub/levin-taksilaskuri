@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="fi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#111827">
+<title>Levin taksin hintalaskuri</title>
+<style>
+:root{color-scheme:dark;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:#111827;color:#f9fafb;padding:20px;max-width:560px;margin-inline:auto}
+h1{font-size:25px;margin:8px 0 4px} .sub{color:#9ca3af;margin:0 0 22px;font-size:14px}
+.card{background:#1f2937;border:1px solid #374151;border-radius:16px;padding:16px;margin:14px 0}
+label{display:block;color:#d1d5db;font-size:14px;margin:12px 0 6px}
+input{width:100%;font-size:20px;padding:13px;border-radius:10px;border:1px solid #4b5563;background:#111827;color:white}
+input[type=range]{padding:0;accent-color:#60a5fa}
+.row{display:flex;justify-content:space-between;gap:12px;margin:10px 0;color:#d1d5db}
+.big{font-size:34px;font-weight:750;letter-spacing:-1px}
+.offer{color:#86efac}
+.small{font-size:12px;color:#9ca3af;line-height:1.45}
+hr{border:0;border-top:1px solid #374151;margin:15px 0}
+button{border:0;border-radius:10px;padding:12px 14px;background:#374151;color:white;font-size:15px}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+</style>
+</head>
+<body>
+<h1>Levin taksin hintalaskuri</h1>
+<p class="sub">Mittarihinta · kiinteä tarjous · oma provisio</p>
+<div class="card">
+  <label for="km">Matkan pituus (km)</label>
+  <input id="km" type="number" min="0" step="0.1" value="10" inputmode="decimal">
+  <label for="mins">Arvioitu ajoaika (min)</label>
+  <input id="mins" type="number" min="0" step="1" value="15" inputmode="numeric">
+  <label for="buffer">Kiinteän hinnan riskivara: <strong id="bufferLabel">10 %</strong></label>
+  <input id="buffer" type="range" min="0" max="25" step="1" value="10">
+  <label for="vat">ALV-kanta (%)</label>
+  <input id="vat" type="number" min="0" step="0.1" value="13.5" inputmode="decimal">
+</div>
+<div class="card">
+  <div class="small">MITARIN LASKENNALLINEN HINTA</div>
+  <div class="big" id="meter">46,50 €</div>
+  <hr>
+  <div class="small">KIINTEÄ HINTATARJOUS (ylöspäin pyöristetty täyteen euroon)</div>
+  <div class="big offer" id="fixed">52 €</div>
+  <hr>
+  <div class="row"><span>Mittarihinta, ALV 0 %</span><strong id="meterNet">40,97 €</strong></div>
+  <div class="row"><span>Kiinteä hinta, ALV 0 %</span><strong id="fixedNet">45,81 €</strong></div>
+  <div class="row"><span>Provisio 38 % kiinteästä hinnasta</span><strong id="commission">17,41 €</strong></div>
+  <p class="small">Provisio on laskennallinen bruttopalkka ennen ennakonpidätystä ja muita vähennyksiä.</p>
+</div>
+<div class="actions">
+  <button onclick="resetForm()">Palauta oletukset</button>
+  <button onclick="window.print()">Tulosta</button>
+</div>
+<p class="small">Laskenta: 12 € aloitusmaksu + 1,80 €/km + 1,10 €/min. Hinnat ovat asiakkaalle ilmoitettuja verollisia hintoja. Kiinteä tarjous ei ole automaattinen suositus: arvioi reitti ja ajoaika tapauskohtaisesti. Varmista työnantajalta käytettävä ALV-kanta ja provisiolaskennan perusteet.</p>
+<script>
+const $=id=>document.getElementById(id);
+const money=n=>Number.isFinite(n)?n.toLocaleString('fi-FI',{minimumFractionDigits:2,maximumFractionDigits:2})+' €':'—';
+function calc(){
+ const km=Math.max(0,Number($('km').value)||0);
+ const mins=Math.max(0,Number($('mins').value)||0);
+ const buffer=Math.max(0,Number($('buffer').value)||0);
+ const vat=Math.max(0,Number($('vat').value)||0);
+ const meter=12+1.8*km+1.1*mins;
+ const fixed=Math.ceil(meter*(1+buffer/100));
+ const factor=1+vat/100;
+ $('bufferLabel').textContent=buffer+' %';
+ $('meter').textContent=money(meter);
+ $('fixed').textContent=Math.round(fixed).toLocaleString('fi-FI')+' €';
+ $('meterNet').textContent=money(meter/factor);
+ $('fixedNet').textContent=money(fixed/factor);
+ $('commission').textContent=money(fixed/factor*.38);
+}
+function resetForm(){$('km').value=10;$('mins').value=15;$('buffer').value=10;$('vat').value=13.5;calc()}
+['km','mins','buffer','vat'].forEach(id=>$(id).addEventListener('input',calc));
+calc();
+</script>
+</body>
+</html>
